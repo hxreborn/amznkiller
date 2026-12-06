@@ -54,11 +54,14 @@ class AmznkillerModule : XposedModule() {
 
     override fun onHotReloaded(param: HotReloadedParam) {
         module = this
-        val oldHandles = param.oldHookHandles
-        oldHandles.forEach { it.unhook() }
-        val classLoader = param.savedInstanceState as? ClassLoader ?: return
+        val previousExecutables = param.oldHookHandles.map { it.executable }
+        super.onHotReloaded(param)
+        val classLoader =
+            checkNotNull(param.savedInstanceState as? ClassLoader) {
+                "hot reload requires the saved target class loader"
+            }
+        installHooks(classLoader, previousExecutables)
         Logger.info("hot reloaded v${BuildConfig.VERSION_NAME} pid=${Process.myPid()}")
-        installHooks(classLoader, oldHandles.map { it.executable })
     }
 
     private fun installHooks(

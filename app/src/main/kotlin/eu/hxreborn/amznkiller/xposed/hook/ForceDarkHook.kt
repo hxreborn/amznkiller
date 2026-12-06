@@ -460,10 +460,12 @@ object ForceDarkHook {
             if (forceDarkWebview && inversion == Inversion.SKIPS_BAR) true else chain.proceed()
         }
         // The gate is a one liner, so ART can inline it into its only caller and never reach the hook
-        runCatching {
+        attemptHook(
+            onFailure = {
+                Logger.debug { "dark tab bar deoptimize skip msg=${it.message}" }
+            },
+        ) {
             xposed.deoptimize(barClass.declaredMethods.first { it.name == METHOD_UPDATE_UI })
-        }.onFailure {
-            Logger.debug { "dark tab bar deoptimize skip msg=${it.message}" }
         }
         hookMethod(xposed, barClass, METHOD_APPLY_BACKGROUND, navigable) { chain ->
             val result = chain.proceed()
