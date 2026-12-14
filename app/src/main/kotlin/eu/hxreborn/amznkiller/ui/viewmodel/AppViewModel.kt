@@ -49,6 +49,7 @@ open class AppViewModel(
 
     private val refreshing = MutableStateFlow(false)
     private val lastRefreshOutcome = MutableStateFlow<SelectorSyncOutcome?>(null)
+    private val launcherIconDispatcher = Dispatchers.IO.limitedParallelism(1)
     private val launcherIconHidden =
         MutableStateFlow(
             runCatching { !LauncherIconHelper.isLauncherIconVisible(application) }
@@ -187,8 +188,10 @@ open class AppViewModel(
     }
 
     open fun setLauncherIconHidden(hidden: Boolean) {
-        LauncherIconHelper.setLauncherIconVisible(application, !hidden)
-        launcherIconHidden.value = hidden
+        viewModelScope.launch(launcherIconDispatcher) {
+            LauncherIconHelper.setLauncherIconVisible(application, !hidden)
+            launcherIconHidden.value = hidden
+        }
     }
 
     companion object {
