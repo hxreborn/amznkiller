@@ -79,11 +79,12 @@ fun UpdateSheet(
     actions: UpdateActions,
 ) {
     val haptics = LocalHapticFeedback.current
-    var shownStep by remember { mutableStateOf(step) }
-    LaunchedEffect(step) {
-        val previous = shownStep
-        shownStep = step
-        if (previous == step) return@LaunchedEffect
+    val hapticKey: Any = if (step is InstallStep.Downloading) InstallStep.Downloading::class else step
+    var lastHapticKey by remember { mutableStateOf(hapticKey) }
+    LaunchedEffect(hapticKey) {
+        val previous = lastHapticKey
+        lastHapticKey = hapticKey
+        if (previous == hapticKey) return@LaunchedEffect
         when (step) {
             is InstallStep.DownloadFailed -> haptics.performHapticFeedback(HapticFeedbackType.Reject)
             InstallStep.Installing -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
