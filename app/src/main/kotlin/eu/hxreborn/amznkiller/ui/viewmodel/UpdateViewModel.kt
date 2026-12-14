@@ -2,6 +2,7 @@ package eu.hxreborn.amznkiller.ui.viewmodel
 
 import android.app.Application
 import android.content.Context
+import android.content.SharedPreferences
 import android.util.Log
 import androidx.compose.runtime.Immutable
 import androidx.core.content.edit
@@ -16,6 +17,7 @@ import eu.hxreborn.amznkiller.update.ReleaseClient
 import eu.hxreborn.amznkiller.update.Updater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +28,8 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import java.io.File
 import java.net.HttpURLConnection
+import java.util.concurrent.FutureTask
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 
@@ -55,13 +59,14 @@ sealed interface ChangelogState {
 class UpdateViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
-    private val prefs = application.getSharedPreferences("updates", Context.MODE_PRIVATE)
+    private val prefs = updatePrefs(application)
     private val updater = Updater(application)
+    private val stored = preloadedState.getAndSet(null)?.let { runCatching { it.get() }.getOrNull() } ?: readStoredState(prefs)
 
-    private val releaseCheck = MutableStateFlow(cachedRelease())
+    private val releaseCheck = MutableStateFlow(stored.release)
     private val installStep = MutableStateFlow<InstallStep>(InstallStep.Idle)
-    private val autoCheck = MutableStateFlow(prefs.getBoolean(AUTO_CHECK_UPDATES, true))
-    private val postponed = MutableStateFlow(prefs.getInt(POSTPONED_VERSION, 0))
+    private val autoCheck = MutableStateFlow(stored.autoCheck)
+    private val postponed = MutableStateFlow(stored.postponedVersion)
 
     val state: StateFlow<UpdateUiState> =
         combine(releaseCheck, autoCheck, postponed, installStep, ::UpdateUiState)
@@ -75,7 +80,7 @@ class UpdateViewModel(
     val changelog: StateFlow<ChangelogState> = _changelog.asStateFlow()
 
     private val _updatedNotice =
-        MutableStateFlow(prefs.getInt(LAST_RUN_VERSION, 0) in 1 until BuildConfig.VERSION_CODE)
+        MutableStateFlow(stored.lastRunVersion in 1 until BuildConfig.VERSION_CODE)
     val updatedNotice: StateFlow<Boolean> = _updatedNotice.asStateFlow()
 
     private var changelogJob: Job? = null
@@ -85,12 +90,6 @@ class UpdateViewModel(
 
     init {
         prefs.edit { putInt(LAST_RUN_VERSION, BuildConfig.VERSION_CODE) }
-    }
-
-    private fun cachedRelease(): ReleaseCheck {
-        val body = prefs.getString(RELEASE_BODY, null) ?: return ReleaseCheck.Idle
-        val release = runCatching { Release.parse(body) }.getOrNull()
-        return ReleaseCheck.Done(release, prefs.getLong(RELEASE_CHECKED_AT, 0))
     }
 
     fun consumeUpdatedNotice() {
@@ -308,5 +307,35 @@ class UpdateViewModel(
         private const val POSTPONED_VERSION = "postponedVersion"
         private const val LAST_RUN_VERSION = "lastRunVersion"
         private val CHECK_INTERVAL = 6.hours
+        private val preloadedState = AtomicReference<FutureTask<StoredUpdateState>?>(null)
+
+        fun preload(context: Context) {
+            val task = FutureTask { readStoredState(updatePrefs(context)) }
+            preloadedState.set(task)
+            Dispatchers.IO.asExecutor().execute(task)
+        }
+
+        private fun updatePrefs(context: Context): SharedPreferences = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
+
+        private fun readStoredState(prefs: SharedPreferences): StoredUpdateState =
+            StoredUpdateState(
+                release = cachedRelease(prefs),
+                autoCheck = prefs.getBoolean(AUTO_CHECK_UPDATES, true),
+                postponedVersion = prefs.getInt(POSTPONED_VERSION, 0),
+                lastRunVersion = prefs.getInt(LAST_RUN_VERSION, 0),
+            )
+
+        private fun cachedRelease(prefs: SharedPreferences): ReleaseCheck {
+            val body = prefs.getString(RELEASE_BODY, null) ?: return ReleaseCheck.Idle
+            val release = runCatching { Release.parse(body) }.getOrNull()
+            return ReleaseCheck.Done(release, prefs.getLong(RELEASE_CHECKED_AT, 0))
+        }
     }
+
+    private class StoredUpdateState(
+        val release: ReleaseCheck,
+        val autoCheck: Boolean,
+        val postponedVersion: Int,
+        val lastRunVersion: Int,
+    )
 }

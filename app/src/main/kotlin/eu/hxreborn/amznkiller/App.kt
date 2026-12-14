@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.Log
 import eu.hxreborn.amznkiller.prefs.Prefs
 import eu.hxreborn.amznkiller.prefs.PrefsRepository
+import eu.hxreborn.amznkiller.ui.viewmodel.UpdateViewModel
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,6 +38,7 @@ class App :
                 runCatching { mService?.getRemotePreferences(Prefs.GROUP) }.getOrNull()
             }
         XposedServiceHelper.registerListener(this)
+        UpdateViewModel.preload(this)
     }
 
     override fun onServiceBind(service: XposedService) {
