@@ -120,13 +120,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
-import androidx.graphics.shapes.Morph
 import eu.hxreborn.amznkiller.App
 import eu.hxreborn.amznkiller.BuildConfig
 import eu.hxreborn.amznkiller.R
 import eu.hxreborn.amznkiller.contributors.ContributorRow
 import eu.hxreborn.amznkiller.prefs.Prefs
 import eu.hxreborn.amznkiller.ui.component.CelebrationOverlay
+import eu.hxreborn.amznkiller.ui.component.cyclicMorphs
 import eu.hxreborn.amznkiller.ui.component.fitted
 import eu.hxreborn.amznkiller.ui.component.rotationSafeScale
 import eu.hxreborn.amznkiller.ui.preview.PreviewFixtures
@@ -162,6 +162,10 @@ private val LogoPolygons =
         MaterialShapes.Cookie12Sided,
         MaterialShapes.Clover8Leaf,
     )
+
+private val LogoMorphs by lazy(LazyThreadSafetyMode.NONE) { LogoPolygons.cyclicMorphs() }
+
+private val LogoScaleFactor by lazy(LazyThreadSafetyMode.NONE) { rotationSafeScale(LogoPolygons) }
 private const val ADAPTIVE_ICON_ZOOM = 1.5f
 private val ConnectedButtonHeight = 52.dp
 internal val SectionGap = 14.dp
@@ -432,13 +436,6 @@ private fun MorphingLogo(
     modifier: Modifier = Modifier,
 ) {
     val reducedMotion = rememberReducedMotion()
-    val morphs =
-        remember {
-            LogoPolygons.indices.map {
-                Morph(LogoPolygons[it].normalized(), LogoPolygons[(it + 1) % LogoPolygons.size].normalized())
-            }
-        }
-    val scaleFactor = remember { rotationSafeScale(LogoPolygons) }
     val path = remember { Path() }
     val scaleMatrix = remember { Matrix() }
     val spinMatrix = remember { Matrix() }
@@ -476,9 +473,9 @@ private fun MorphingLogo(
                 onDrawBehind {
                     val progress = cycle.value + pulse.morph.value
                     val whole = floor(progress)
-                    val index = Math.floorMod(whole.toInt(), morphs.size)
+                    val index = Math.floorMod(whole.toInt(), LogoMorphs.size)
                     val segment = ((progress - whole) / LOGO_MORPH_SHARE).coerceIn(0f, 1f)
-                    val shape = fitted(morphs[index].toPath(easing.transform(segment), path), size, scaleFactor, scaleMatrix)
+                    val shape = fitted(LogoMorphs[index].toPath(easing.transform(segment), path), size, LogoScaleFactor, scaleMatrix)
                     spinMatrix.reset()
                     spinMatrix.translate(center.x, center.y)
                     spinMatrix.rotateZ(rotation.value)

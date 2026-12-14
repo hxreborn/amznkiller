@@ -4,8 +4,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
+import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import kotlin.math.max
+
+fun List<RoundedPolygon>.cyclicMorphs(): List<Morph> = indices.map { Morph(this[it].normalized(), this[(it + 1) % size].normalized()) }
 
 fun rotationSafeScale(polygons: List<RoundedPolygon>): Float {
     val bounds = FloatArray(4)

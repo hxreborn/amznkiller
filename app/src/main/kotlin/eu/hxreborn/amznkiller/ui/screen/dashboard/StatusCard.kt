@@ -59,8 +59,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
-import androidx.graphics.shapes.Morph
 import eu.hxreborn.amznkiller.R
+import eu.hxreborn.amznkiller.ui.component.cyclicMorphs
 import eu.hxreborn.amznkiller.ui.component.fitted
 import eu.hxreborn.amznkiller.ui.component.rotationSafeScale
 import eu.hxreborn.amznkiller.ui.preview.PreviewLightDark
@@ -244,6 +244,10 @@ private val BadgePolygons =
         MaterialShapes.SoftBurst,
     )
 
+private val BadgeMorphs by lazy(LazyThreadSafetyMode.NONE) { BadgePolygons.cyclicMorphs() }
+
+private val BadgeScaleFactor by lazy(LazyThreadSafetyMode.NONE) { rotationSafeScale(BadgePolygons) }
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private val DashboardStatus.restIndex: Int
     get() = if (this == DashboardStatus.Blocking) BadgePolygons.indexOf(MaterialShapes.Sunny) else 0
@@ -260,16 +264,6 @@ private fun StatusBadge(
     onAccent: Color,
     pullProgress: () -> Float,
 ) {
-    val morphs =
-        remember {
-            BadgePolygons.indices.map {
-                Morph(
-                    BadgePolygons[it].normalized(),
-                    BadgePolygons[(it + 1) % BadgePolygons.size].normalized(),
-                )
-            }
-        }
-    val scaleFactor = remember { rotationSafeScale(BadgePolygons) }
     val refreshing = status == DashboardStatus.Refreshing
     val reducedMotion = rememberReducedMotion()
     var step by remember { mutableIntStateOf(status.restIndex) }
@@ -281,7 +275,7 @@ private fun StatusBadge(
             }
         } else {
             val rest = status.restIndex
-            step = ((step - rest).toFloat() / morphs.size).roundToInt() * morphs.size + rest
+            step = ((step - rest).toFloat() / BadgeMorphs.size).roundToInt() * BadgeMorphs.size + rest
         }
     }
     val morphSpec = remember { spring<Float>(dampingRatio = 0.6f, stiffness = 200f) }
@@ -298,9 +292,9 @@ private fun StatusBadge(
         modifier =
             Modifier.size(Tokens.StatusBadgeSize).drawBehind {
                 val whole = floor(progress)
-                val index = Math.floorMod(whole.toInt(), morphs.size)
+                val index = Math.floorMod(whole.toInt(), BadgeMorphs.size)
                 rotate(progress * STEP_TURN_DEGREES + pullProgress() * PULL_TURN_DEGREES) {
-                    drawPath(fitted(morphs[index].toPath(progress - whole, path), size, scaleFactor, scaleMatrix), accent)
+                    drawPath(fitted(BadgeMorphs[index].toPath(progress - whole, path), size, BadgeScaleFactor, scaleMatrix), accent)
                 }
             },
         contentAlignment = Alignment.Center,
