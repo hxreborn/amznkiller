@@ -15,7 +15,12 @@ val cfgTargetPackages: List<String> =
 
 android {
     namespace = "eu.hxreborn.amznkiller"
-    compileSdk = 37
+    compileSdk {
+        version =
+            release(37) {
+                minorApiLevel = 1
+            }
+    }
 
     defaultConfig {
         applicationId = "eu.hxreborn.amznkiller"
