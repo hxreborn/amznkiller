@@ -156,7 +156,7 @@ private fun DashboardContent(
                 onRefresh()
             },
             state = pullState,
-            modifier = Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding()),
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
             indicator = {},
         ) {
             val surface = AmznKillerSurfaceDefaults.cardContainerColor

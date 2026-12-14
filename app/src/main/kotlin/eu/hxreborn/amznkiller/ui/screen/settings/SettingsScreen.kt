@@ -47,6 +47,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -57,6 +58,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.hxreborn.amznkiller.BuildConfig
@@ -132,15 +135,12 @@ fun SettingsScreen(
     ) { innerPadding ->
         val surface = AmznKillerSurfaceDefaults.cardContainerColor
         val rowActions = updateState?.let { updateActions?.withHaptics(it.release) }
+        val listPadding = remember(innerPadding, contentPadding) { SettingsListPadding(innerPadding, contentPadding) }
 
         ProvidePreferenceLocals(theme = sectionPreferenceTheme()) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(horizontal = Tokens.ScreenHorizontalPadding),
-                contentPadding =
-                    PaddingValues(
-                        top = innerPadding.calculateTopPadding(),
-                        bottom = contentPadding.calculateBottomPadding() + Tokens.SpacingLg,
-                    ),
+                contentPadding = listPadding,
             ) {
                 if (updateState != null && rowActions != null) {
                     preferenceCategory(
@@ -313,4 +313,17 @@ private fun SettingsScreenPreview() {
     PreviewWrapper {
         SettingsScreen(viewModel = FakeAppViewModel(app))
     }
+}
+
+private class SettingsListPadding(
+    private val scaffoldPadding: PaddingValues,
+    private val navPadding: PaddingValues,
+) : PaddingValues {
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp = 0.dp
+
+    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp = 0.dp
+
+    override fun calculateTopPadding(): Dp = scaffoldPadding.calculateTopPadding()
+
+    override fun calculateBottomPadding(): Dp = navPadding.calculateBottomPadding() + Tokens.SpacingLg
 }
