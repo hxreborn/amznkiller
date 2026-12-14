@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -290,7 +291,7 @@ private fun StatusBadge(
     val scaleMatrix = remember { Matrix() }
     Box(
         modifier =
-            Modifier.size(Tokens.StatusBadgeSize).drawBehind {
+            Modifier.size(Tokens.StatusBadgeSize).graphicsLayer().drawBehind {
                 val whole = floor(progress)
                 val index = Math.floorMod(whole.toInt(), BadgeMorphs.size)
                 rotate(progress * STEP_TURN_DEGREES + pullProgress() * PULL_TURN_DEGREES) {
