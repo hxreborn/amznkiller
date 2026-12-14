@@ -2,57 +2,26 @@ package eu.hxreborn.amznkiller.ui.navigation
 
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarScrollBehavior
-import androidx.compose.material3.HorizontalFloatingToolbar
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalRippleConfiguration
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.boundsInParent
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -296,10 +265,6 @@ fun MainNavDisplay(
     )
 }
 
-@OptIn(
-    ExperimentalMaterial3ExpressiveApi::class,
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-)
 @Composable
 fun BottomNav(
     backStack: NavBackStack<NavKey>,
@@ -308,104 +273,21 @@ fun BottomNav(
     scrollBehavior: FloatingToolbarScrollBehavior? = null,
 ) {
     val haptics = LocalHapticFeedback.current
-    val buttonBounds = remember { mutableStateMapOf<Int, Rect>() }
+    val highlightKey = backStack.lastOrNull { key -> bottomNavItems.any { it.key == key } } as? Screen
 
-    val highlightKey: NavKey? = backStack.lastOrNull { key -> bottomNavItems.any { it.key == key } }
-    val currentIndex = bottomNavItems.indexOfFirst { it.key == highlightKey }.coerceAtLeast(0)
-    val targetRect = buttonBounds[currentIndex]
-    val anchorRect = buttonBounds[0]
-    val pillTargetX = (targetRect?.left ?: 0f) - (anchorRect?.left ?: 0f)
-    val pillTargetWidth = targetRect?.width ?: 0f
-
-    val pillAnimatedX by animateFloatAsState(
-        targetValue = pillTargetX,
-        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-        label = "navPillX",
-    )
-    val pillAnimatedWidth by animateFloatAsState(
-        targetValue = pillTargetWidth,
-        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-        label = "navPillWidth",
-    )
-    val pillColor = MaterialTheme.colorScheme.secondaryContainer
-
-    HorizontalFloatingToolbar(
-        modifier = modifier,
-        expanded = true,
-        scrollBehavior = scrollBehavior,
-        colors =
-            FloatingToolbarDefaults.standardFloatingToolbarColors(
-                toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                toolbarContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-    ) {
-        CompositionLocalProvider(LocalRippleConfiguration provides null) {
-            bottomNavItems.forEachIndexed { index, item ->
-                val selected = highlightKey == item.key
-
-                ToggleButton(
-                    checked = selected,
-                    onCheckedChange = {
-                        if (currentKey != item.key) {
-                            haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            backStack.clear()
-                            backStack.add(item.key)
-                        }
-                    },
-                    modifier =
-                        Modifier
-                            .height(Tokens.FloatingBarItemHeight)
-                            .onGloballyPositioned { coords ->
-                                buttonBounds[index] = coords.boundsInParent()
-                            }.then(
-                                if (index == 0) {
-                                    Modifier.drawWithContent {
-                                        if (pillAnimatedWidth > 0f) {
-                                            drawRoundRect(
-                                                color = pillColor,
-                                                topLeft = Offset(pillAnimatedX, 0f),
-                                                size = Size(pillAnimatedWidth, size.height),
-                                                cornerRadius = CornerRadius(size.height / 2f),
-                                            )
-                                        }
-                                        drawContent()
-                                    }
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                    colors =
-                        ToggleButtonDefaults.colors(
-                            containerColor = Color.Transparent,
-                            checkedContainerColor = Color.Transparent,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ),
-                    shapes =
-                        ToggleButtonShapes(
-                            shape = CircleShape,
-                            pressedShape = CircleShape,
-                            checkedShape = CircleShape,
-                        ),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                            contentDescription = null,
-                        )
-                        Text(
-                            text = stringResource(item.titleRes),
-                            modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
-                            style =
-                                MaterialTheme.typography.titleSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                        )
-                    }
-                }
+    FloatingNavBar(
+        items = bottomNavItems,
+        selectedKey = highlightKey,
+        onSelect = { item ->
+            if (currentKey != item.key) {
+                haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                backStack.clear()
+                backStack.add(item.key)
             }
-        }
-    }
+        },
+        modifier = modifier,
+        scrollBehavior = scrollBehavior,
+    )
 }
 
 @PreviewLightDark

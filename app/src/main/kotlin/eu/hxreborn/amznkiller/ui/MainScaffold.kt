@@ -5,12 +5,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarExitDirection
@@ -25,7 +19,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -38,7 +31,6 @@ import eu.hxreborn.amznkiller.R
 import eu.hxreborn.amznkiller.ui.navigation.BottomNav
 import eu.hxreborn.amznkiller.ui.navigation.MainNavDisplay
 import eu.hxreborn.amznkiller.ui.navigation.Screen
-import eu.hxreborn.amznkiller.ui.theme.Tokens
 import eu.hxreborn.amznkiller.ui.viewmodel.AppViewModel
 import eu.hxreborn.amznkiller.ui.viewmodel.UpdateViewModel
 import kotlinx.coroutines.launch
@@ -57,7 +49,6 @@ fun MainScaffold(
         FloatingToolbarDefaults.exitAlwaysScrollBehavior(
             exitDirection = FloatingToolbarExitDirection.Bottom,
         )
-    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val updates: UpdateViewModel = viewModel()
     val updatedNotice by updates.updatedNotice.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -90,14 +81,11 @@ fun MainScaffold(
                     fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
                         slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it },
             ) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                    BottomNav(
-                        backStack = backStack,
-                        currentKey = currentKey,
-                        scrollBehavior = scrollBehavior,
-                        modifier = Modifier.padding(bottom = navBarBottom + Tokens.FloatingBarBottomPadding),
-                    )
-                }
+                BottomNav(
+                    backStack = backStack,
+                    currentKey = currentKey,
+                    scrollBehavior = scrollBehavior,
+                )
             }
         },
     ) { contentPadding ->

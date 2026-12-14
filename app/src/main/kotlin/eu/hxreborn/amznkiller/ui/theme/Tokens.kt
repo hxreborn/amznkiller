@@ -20,7 +20,14 @@ object Tokens {
 
     val NavSlideDistance = 96.dp
 
-    val FloatingBarItemHeight = 56.dp
+    val FloatingBarHeight = 56.dp
+    val FloatingBarItemHeight = 40.dp
+    val FloatingBarItemWidth = 48.dp
+    val FloatingBarTouchHeight = 48.dp
+    val FloatingBarIconSize = 24.dp
+    val FloatingBarHorizontalPadding = SpacingSm
+    val FloatingBarPillPadding = SpacingLg
+    val FloatingBarScreenMargin = SpacingLg
     val FloatingBarBottomPadding = SpacingXl
 
     val DialogWidth = 320.dp
