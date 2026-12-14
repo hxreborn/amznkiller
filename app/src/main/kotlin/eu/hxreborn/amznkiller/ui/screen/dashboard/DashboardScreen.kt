@@ -28,6 +28,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,6 +77,7 @@ import me.zhanghai.compose.preference.preferenceCategory
 @Composable
 fun DashboardScreen(
     viewModel: AppViewModel,
+    amazonPackage: String?,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     updateCard: @Composable () -> Unit = {},
 ) {
@@ -86,11 +88,6 @@ fun DashboardScreen(
             is Ready -> s
         }
     val context = LocalContext.current
-    var amazonPackage by remember { mutableStateOf(installedAmazonPackage(context)) }
-    LifecycleResumeEffect(Unit) {
-        amazonPackage = installedAmazonPackage(context)
-        onPauseOrDispose {}
-    }
 
     DashboardContent(
         state = state,
@@ -274,6 +271,22 @@ private fun DashboardContent(
             }
         }
     }
+}
+
+@Composable
+fun rememberInstalledAmazonPackage(): State<String?> {
+    val context = LocalContext.current
+    val amazonPackage = remember { mutableStateOf(installedAmazonPackage(context)) }
+    val skipFirstResume = remember { booleanArrayOf(true) }
+    LifecycleResumeEffect(Unit) {
+        if (skipFirstResume[0]) {
+            skipFirstResume[0] = false
+        } else {
+            amazonPackage.value = installedAmazonPackage(context)
+        }
+        onPauseOrDispose {}
+    }
+    return amazonPackage
 }
 
 private fun installedAmazonPackage(context: Context): String? =

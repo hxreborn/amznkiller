@@ -42,6 +42,7 @@ import eu.hxreborn.amznkiller.ui.preview.PreviewWrapper
 import eu.hxreborn.amznkiller.ui.screen.about.AboutActions
 import eu.hxreborn.amznkiller.ui.screen.about.AboutScreen
 import eu.hxreborn.amznkiller.ui.screen.dashboard.DashboardScreen
+import eu.hxreborn.amznkiller.ui.screen.dashboard.rememberInstalledAmazonPackage
 import eu.hxreborn.amznkiller.ui.screen.settings.LicensesScreen
 import eu.hxreborn.amznkiller.ui.screen.settings.SettingsScreen
 import eu.hxreborn.amznkiller.ui.screen.update.ChangelogScreen
@@ -128,6 +129,7 @@ fun MainNavDisplay(
     val updateState by updates.state.collectAsStateWithLifecycle()
     val changelog by updates.changelog.collectAsStateWithLifecycle()
     val sheetStrategy = remember { BottomSheetSceneStrategy<NavKey>() }
+    val amazonPackage by rememberInstalledAmazonPackage()
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val openUpdate: () -> Unit = {
@@ -167,6 +169,7 @@ fun MainNavDisplay(
                 entry<Screen.Dashboard> {
                     DashboardScreen(
                         viewModel = viewModel,
+                        amazonPackage = amazonPackage,
                         contentPadding = contentPadding,
                         updateCard = {
                             val release = updateState.available
