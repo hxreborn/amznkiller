@@ -217,7 +217,7 @@ fun AboutScreen(
         overlay = {
             if (shareholderEgg.showCelebration) {
                 CelebrationOverlay(
-                    originInRoot = iconCenterInRoot,
+                    originInRoot = { iconCenterInRoot },
                     startedAtNanos = shareholderEgg.startedAtNanos,
                     seed = shareholderEgg.seed,
                     firstTime = shareholderEgg.firstTime,

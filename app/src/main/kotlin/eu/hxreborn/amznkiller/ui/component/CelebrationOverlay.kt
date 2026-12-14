@@ -167,7 +167,7 @@ class ConfettiField(
 
 @Composable
 fun CelebrationOverlay(
-    originInRoot: Offset,
+    originInRoot: () -> Offset,
     startedAtNanos: Long,
     seed: Int,
     firstTime: Boolean,
@@ -233,7 +233,7 @@ fun CelebrationOverlay(
         if (!reducedMotion) BalloonField(seconds, seed)
         Canvas(Modifier.fillMaxSize()) {
             val confetti = field.value ?: return@Canvas
-            val origin = originInRoot - overlayInRoot
+            val origin = originInRoot() - overlayInRoot
             if (reducedMotion) {
                 confetti.draw(this, origin.x, origin.y, STATIC_SNAPSHOT_SECONDS, 1f)
             } else {
