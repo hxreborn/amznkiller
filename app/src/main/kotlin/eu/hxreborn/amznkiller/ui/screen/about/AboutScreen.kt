@@ -85,6 +85,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -194,6 +195,7 @@ class AboutActions(
     val onChangelog: () -> Unit,
     val onLicenses: () -> Unit,
     val onOpenUrl: (String) -> Unit,
+    val onEasterEggSeen: () -> Unit,
 )
 
 @Composable
@@ -203,7 +205,7 @@ fun AboutScreen(
     contributors: List<ContributorRow>,
     onBack: () -> Unit,
 ) {
-    val shareholderEgg = rememberShareholderEgg()
+    val shareholderEgg = rememberShareholderEgg(actions.onEasterEggSeen)
     var iconCenterInRoot by remember { mutableStateOf(Offset.Zero) }
     val logoPulse = rememberLogoPulse()
     LaunchedEffect(shareholderEgg.showCelebration) {
@@ -323,7 +325,7 @@ private class ShareholderEggState(
 }
 
 @Composable
-private fun rememberShareholderEgg(): ShareholderEggState {
+private fun rememberShareholderEgg(onEasterEggSeen: () -> Unit): ShareholderEggState {
     val context = LocalContext.current
     val alreadyMsg = stringResource(R.string.easter_shareholder_already)
     val countdownLabels =
@@ -341,6 +343,7 @@ private fun rememberShareholderEgg(): ShareholderEggState {
     var hintShownAt by remember { mutableLongStateOf(0L) }
     val haptics = LocalHapticFeedback.current
     val prefs = remember(context) { App.from(context).prefsRepository }
+    val currentOnEasterEggSeen by rememberUpdatedState(onEasterEggSeen)
     LaunchedEffect(hintShownAt) {
         if (hint == null) return@LaunchedEffect
         delay(HINT_MILLIS)
@@ -378,7 +381,7 @@ private fun rememberShareholderEgg(): ShareholderEggState {
                             tapCount = 0
                             alreadyShareholder = true
                             firstTime = !prefs.read(Prefs.EASTER_EGG_SEEN)
-                            prefs.save(Prefs.EASTER_EGG_SEEN, true)
+                            currentOnEasterEggSeen()
                             startedAtNanos = System.nanoTime()
                             seed = Random.nextInt()
                             showCelebration = true
@@ -770,6 +773,6 @@ private fun DetailScaffold(
 @Composable
 private fun AboutScreenPreview() {
     PreviewWrapper {
-        AboutScreen("LSPosed 2.2.1\nAPI 102", AboutActions({}, {}, {}, {}), PreviewFixtures.contributors, onBack = {})
+        AboutScreen("LSPosed 2.2.1\nAPI 102", AboutActions({}, {}, {}, {}, {}), PreviewFixtures.contributors, onBack = {})
     }
 }

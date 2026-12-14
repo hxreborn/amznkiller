@@ -37,6 +37,7 @@ import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import eu.hxreborn.amznkiller.App
 import eu.hxreborn.amznkiller.R
+import eu.hxreborn.amznkiller.prefs.Prefs
 import eu.hxreborn.amznkiller.ui.preview.PreviewLightDark
 import eu.hxreborn.amznkiller.ui.preview.PreviewWrapper
 import eu.hxreborn.amznkiller.ui.screen.about.AboutActions
@@ -213,6 +214,7 @@ fun MainNavDisplay(
                                 onChangelog = { backStack.add(Screen.Changelog) },
                                 onLicenses = { backStack.add(Screen.Licenses) },
                                 onOpenUrl = uriHandler::openUri,
+                                onEasterEggSeen = { viewModel.savePref(Prefs.EASTER_EGG_SEEN, true) },
                             ),
                         contributors = contributors,
                         onBack = { backStack.removeLastOrNull() },
