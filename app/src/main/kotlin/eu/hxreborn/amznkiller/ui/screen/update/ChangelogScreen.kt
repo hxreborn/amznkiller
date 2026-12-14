@@ -62,6 +62,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -138,6 +139,7 @@ fun ChangelogScreen(
     onBack: () -> Unit,
 ) {
     val releases = (state as? ChangelogState.Loaded)?.releases.orEmpty()
+    val sections = remember(releases) { releases.map(::ReleaseSectionItem) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val atEnd by remember { derivedStateOf { !listState.canScrollForward } }
@@ -198,9 +200,9 @@ fun ChangelogScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(start = ScreenGutter, end = ScreenGutter, top = 8.dp, bottom = navBottom + 88.dp),
                     ) {
-                        itemsIndexed(releases, key = { _, release -> release.versionName }) { index, release ->
+                        itemsIndexed(sections, key = { _, section -> section.release.versionName }) { index, section ->
                             if (index > 0) Spacer(Modifier.height(Tokens.PreferenceItemGap))
-                            ReleaseSection(release, shapeForPosition(releases.size, index))
+                            ReleaseSection(section, shapeForPosition(sections.size, index))
                         }
                     }
                 }
@@ -231,9 +233,10 @@ fun ChangelogScreen(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ReleaseSection(
-    release: Release,
+    section: ReleaseSectionItem,
     shape: Shape,
 ) {
+    val release = section.release
     Column(
         Modifier
             .fillMaxWidth()
@@ -248,14 +251,14 @@ private fun ReleaseSection(
         ) {
             Text(release.versionName, style = MaterialTheme.typography.titleLargeEmphasized)
             Text(
-                localizedDate(release.publishedAt).orEmpty(),
+                section.date,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
             if (release.versionName == BuildConfig.VERSION_NAME) InstalledChip()
         }
-        ReleaseNotes(release)
+        ReleaseNotes(section.notesByArea)
     }
 }
 
@@ -271,12 +274,25 @@ private fun InstalledChip() {
     }
 }
 
+private typealias AreaNotes = List<Pair<NoteArea, List<Release.Note>>>
+
+@Immutable
+private class ReleaseSectionItem(
+    val release: Release,
+) {
+    val date: String by lazy(LazyThreadSafetyMode.NONE) { localizedDate(release.publishedAt).orEmpty() }
+    val notesByArea: AreaNotes by lazy(LazyThreadSafetyMode.NONE) { release.notesByArea() }
+}
+
+private fun Release.notesByArea(): AreaNotes {
+    val byArea = notes.groupBy { NoteArea.of(it.scope) }
+    return NoteArea.entries.mapNotNull { area -> byArea[area]?.sortedBy { it.kind.ordinal }?.let { area to it } }
+}
+
 @Composable
-private fun ReleaseNotes(release: Release) {
-    val byArea = release.notes.groupBy { NoteArea.of(it.scope) }
+private fun ReleaseNotes(notesByArea: AreaNotes) {
     Column {
-        NoteArea.entries.forEach { area ->
-            val notes = byArea[area]?.sortedBy { it.kind.ordinal } ?: return@forEach
+        notesByArea.forEach { (area, notes) ->
             AreaHeader(area)
             notes.forEach { NoteRow(it) }
         }
@@ -388,7 +404,7 @@ fun WhatsNewSheet(
         )
         when {
             installed != null -> {
-                ReleaseNotes(installed)
+                ReleaseNotes(remember(installed) { installed.notesByArea() })
             }
 
             state is ChangelogState.Loading -> {
