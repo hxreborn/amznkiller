@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -50,11 +51,14 @@ open class AppViewModel(
     private val refreshing = MutableStateFlow(false)
     private val lastRefreshOutcome = MutableStateFlow<SelectorSyncOutcome?>(null)
     private val launcherIconDispatcher = Dispatchers.IO.limitedParallelism(1)
-    private val launcherIconHidden =
-        MutableStateFlow(
-            runCatching { !LauncherIconHelper.isLauncherIconVisible(application) }
-                .getOrDefault(false),
-        )
+    private val launcherIconHidden = MutableStateFlow<Boolean?>(null)
+
+    init {
+        viewModelScope.launch(launcherIconDispatcher) {
+            val hidden = runCatching { !LauncherIconHelper.isLauncherIconVisible(application) }.getOrDefault(false)
+            launcherIconHidden.compareAndSet(null, hidden)
+        }
+    }
 
     @Volatile private var autoUpdateTriggered = false
 
@@ -93,7 +97,7 @@ open class AppViewModel(
     private val _settingsUiState by lazy {
         combine(
             repository.state,
-            launcherIconHidden,
+            launcherIconHidden.filterNotNull(),
         ) { prefs, iconHidden ->
             SettingsReady(
                 selectorUrl = prefs.selectorUrl,
