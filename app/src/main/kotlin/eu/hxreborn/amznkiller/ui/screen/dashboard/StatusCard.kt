@@ -112,6 +112,17 @@ internal fun resolveDashboardStatus(
         else -> DashboardStatus.Blocking
     }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun StatusText(
+    status: DashboardStatus,
+    selectorCount: Int,
+    lastFetched: Long,
+) {
+    Text(stringResource(status.title), style = MaterialTheme.typography.titleMediumEmphasized)
+    Text(statusBody(status, selectorCount, lastFetched), style = MaterialTheme.typography.bodyMedium)
+}
+
 @Composable
 private fun statusBody(
     status: DashboardStatus,
@@ -197,8 +208,7 @@ internal fun StatusCard(
                 },
             ) { target ->
                 Column(verticalArrangement = Arrangement.spacedBy(Tokens.SpacingXs)) {
-                    Text(stringResource(target.title), style = MaterialTheme.typography.titleMediumEmphasized)
-                    Text(statusBody(target, selectorCount, lastFetched), style = MaterialTheme.typography.bodyMedium)
+                    StatusText(target, selectorCount, lastFetched)
                     val updated = (lastRefreshOutcome?.event as? SelectorSyncEvent.Updated)?.takeIf { it.added > 0 || it.removed > 0 }
                     if (updated != null && lastRefreshOutcome != null) {
                         key(lastRefreshOutcome.id) {
