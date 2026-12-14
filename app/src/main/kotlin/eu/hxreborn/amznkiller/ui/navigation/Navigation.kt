@@ -13,8 +13,10 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.FloatingToolbarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -52,6 +54,7 @@ import eu.hxreborn.amznkiller.ui.theme.Tokens
 import eu.hxreborn.amznkiller.ui.viewmodel.AppViewModel
 import eu.hxreborn.amznkiller.ui.viewmodel.ContributorsViewModel
 import eu.hxreborn.amznkiller.ui.viewmodel.UpdateViewModel
+import eu.hxreborn.amznkiller.update.InstallStep
 import kotlinx.serialization.Serializable
 import soup.compose.material.motion.animation.materialSharedAxisXIn
 import soup.compose.material.motion.animation.materialSharedAxisXOut
@@ -179,11 +182,14 @@ fun MainNavDisplay(
                     )
                 }
                 entry<Screen.Settings> {
+                    val updateStateWithoutInstall by remember {
+                        derivedStateOf(structuralEqualityPolicy()) { updateState.copy(install = InstallStep.Idle) }
+                    }
                     SettingsScreen(
                         viewModel = viewModel,
                         contentPadding = contentPadding,
                         onNavigateToAbout = { backStack.add(Screen.About) },
-                        updateState = updateState,
+                        updateState = updateStateWithoutInstall,
                         updateActions =
                             UpdateSettingsActions(
                                 onCheck = { updates.checkRelease(force = true) },
