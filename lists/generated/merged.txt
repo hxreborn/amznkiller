@@ -91,6 +91,7 @@ div[id^="sp_detail"]
 div[id^="typ-recommendations-stripe-"]:has(div[data-is-sponsored-label-active="true"])
 li.gwm-window-tile:has(div[data-csa-c-painter="single-creative-card"] [data-ad-feedback-label-id])
 li.gwm-window-tile:has(div[data-csa-c-painter="single-video-card"] [data-ad-feedback-label-id])
+li:has(> div[cel_widget_id^="sp-mobile-single-asin-card_"])
 li[role="listitem"]:has(.hybrid-widget-sponsored-label)
 span[cel_widget_id^="MAIN-FEATURED_ASINS_LIST-"]
 span[cel_widget_id^="MAIN-loom-desktop-brand-footer-slot_hsa-id-CARDS-"]

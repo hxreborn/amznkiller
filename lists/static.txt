@@ -40,6 +40,7 @@ div[cel_widget_id="sp-rhf-desktop-carousel_desktop-rhf_0"]
 div[cel_widget_id="sp-shiptrack-desktop-carousel_desktop-yo-shiptrack_0"]
 div[cel_widget_id="sp-shiptrack-mobile-list_mobile-yo-shiptrack_0"]
 div[cel_widget_id="sp-typ-mobile-carousel_mobile-typ-carousels_2"]
+li:has(> div[cel_widget_id^="sp-mobile-single-asin-card_"])
 div[cel_widget_id="sp_phone_detail_thematic"]
 div[cel_widget_id="typ-ads"]
 div[cel_widget_id^="LEFT-SAFE_FRAME-"]
