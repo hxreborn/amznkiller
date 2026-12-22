@@ -24,46 +24,14 @@ An Xposed module that hides ads and sponsored products in the Amazon Shopping ap
 > [!NOTE]
 > The blocking is cosmetic. Amazon still sends its ad requests. Pair it with a DNS blocker such as AdGuard, NextDNS or Pi-hole to stop those too.
 
-## Before and after
+## Demo
 
-<div align="center">
-
-<p>Search query: <em>"macbook air m1 16gb 512"</em></p>
-
-<table>
-  <tr>
-    <th>Stock (2 real results, rest are ads)</th>
-    <th>With AmznKiller</th>
-  </tr>
-  <tr>
-    <td><img src="https://github.com/user-attachments/assets/4c2fb092-0e63-4a34-b9ba-afe1a4028b09" width="280" alt="Stock Amazon app" /></td>
-    <td><img src="https://github.com/user-attachments/assets/135e1fec-b0e9-4dc1-9d58-49fabd825262" width="280" alt="Amazon app with AmznKiller" /></td>
-  </tr>
-</table>
-
-<br>
-
-<table>
-  <tr>
-    <th></th>
-    <th>Stock</th>
-    <th>With AmznKiller</th>
-  </tr>
-  <tr>
-    <td>Price charts</td>
-    <td><img src="assets/screenshots/charts-stock.webp" width="280" alt="Echo Dot page without price charts"></td>
-    <td><img src="assets/screenshots/charts.webp" width="280" alt="Echo Dot page with Keepa and CamelCamelCamel charts"></td>
-  </tr>
-  <tr>
-    <td>Dark mode</td>
-    <td><img src="assets/screenshots/dark-stock.webp" width="280" alt="Product page in Amazon's own theme"></td>
-    <td><img src="assets/screenshots/dark.webp" width="280" alt="Product page with dark mode on"></td>
-  </tr>
-</table>
-
-</div>
-
-<br>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/demo_dark.gif">
+    <img src="assets/demo_light.gif" width="800" alt="Sponsored products leave the Amazon search results, price history charts open on a product page, and the page switches to dark mode">
+  </picture>
+</p>
 
 <details>
 <summary><img src="assets/icons/photo_library.svg" width="20" alt=""> Companion app</summary>
